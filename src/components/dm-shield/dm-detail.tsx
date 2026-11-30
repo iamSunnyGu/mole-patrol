@@ -1,6 +1,6 @@
 import { ExternalLink, ShieldCheck, UserRound, MessageSquareWarning, Lightbulb, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { DM, RiskLevel } from "@/data/mock-dms";
+import type { Analysis, DM, RiskLevel } from "@/data/mock-dms";
 import { RiskBadge, shouldBlur } from "./risk";
 import { SenderAvatar } from "./avatar";
 import { useState } from "react";
@@ -19,17 +19,19 @@ function FlagList({ items }: { items: string[] }) {
 
 export function DMDetail({
   dm,
+  analysis,
   level,
   onMarkSafe,
   onClose,
 }: {
   dm: DM;
+  analysis?: Analysis | undefined;
   level: RiskLevel;
   onMarkSafe: () => void;
   onClose?: () => void;
 }) {
   const [revealed, setRevealed] = useState(false);
-  const a = dm.mock_analysis;
+  const a = analysis ?? { summary: "Not analysed yet. Use \"Analyse inbox\" to check this message.", account_flags: [], content_flags: [], recommended_action: "—" };
   const blurred = shouldBlur(level) && !revealed;
   return (
     <div className="flex flex-col gap-4" key={dm.id}>
@@ -61,20 +63,20 @@ export function DMDetail({
         <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold">
           <UserRound className="size-4 text-primary" /> Account flags
         </h3>
-        <FlagList items={a.account_flags} />
+        {a.account_flags.length ? <FlagList items={a.account_flags} /> : <p className="text-xs text-muted-foreground">None</p>}
       </section>
       <section>
         <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold">
           <MessageSquareWarning className="size-4 text-primary" /> Content flags
         </h3>
-        <FlagList items={a.content_flags} />
+        {a.content_flags.length ? <FlagList items={a.content_flags} /> : <p className="text-xs text-muted-foreground">None</p>}
       </section>
 
       <section className="border-y py-3">
         <h3 className="mb-1 flex items-center gap-2 text-sm font-semibold ">
           <Lightbulb className="size-4" /> Recommended action
         </h3>
-        <p className="text-sm font-medium capitalize">{level === "low" ? "No action needed" : a.recommended_action}</p>
+        <p className="text-sm font-medium capitalize">{level === "low" ? "No action needed" : level === "unanalysed" ? "—" : a.recommended_action}</p>
       </section>
 
       <section>
@@ -97,7 +99,7 @@ export function DMDetail({
         <Button variant="outline" disabled className="sm:flex-1">
           <ExternalLink /> Open in Instagram
         </Button>
-        <Button onClick={onMarkSafe} disabled={level === "low"} className="sm:flex-1">
+        <Button onClick={onMarkSafe} disabled={level === "low" || level === "unanalysed"} className="sm:flex-1">
           <ShieldCheck /> Mark as safe
         </Button>
       </div>

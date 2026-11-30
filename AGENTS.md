@@ -29,10 +29,13 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- DM Shield mock data lives in src/data/mock-dms.ts typed as DM/Analysis; real AI analysis should replace `mock_analysis` with the same shape so UI components stay unchanged.
+
 - Risk colours are semantic tokens (--risk-*) in src/styles.css; never hard-code risk colours.
 - DM detail sheet is non-modal (`modal={false}`) so the Quick exit header stays clickable and in the accessibility tree while it is open; header sits at z-[60].
 - Primary buttons use the `bg-sunset` gradient utility (default Button variant); keep the gradient limited to logo mark, active tab underline and primary buttons.
 - Demo inbox bulk block/spam is simulated in memory and always goes through the ConfirmBulk dialog; never act without it (user safety requirement).
 - Inbox filter/selection rules live in src/lib/inbox-filter.ts with tests in src/test/inbox-filter.test.ts, so logic is testable apart from UI.
 - App flow is welcome → (connect pending) → single inbox, held in in-memory screen state in src/routes/index.tsx; DemoInbox is remounted by key on each entry so Back clears all session state.
+- DM analysis runs only server-side in src/lib/analyse.server.ts (Anthropic key never in client, no logging of message/sender/AI content — privacy requirement); parsing/validation in src/lib/analysis-parse.ts, tested in src/test/analysis.test.ts.
+- Analysis rate limit (40/visitor/10 min) is an in-memory per-instance limiter in src/lib/rate-limit.ts; no platform primitive exists, so it resets on restart.
+- Sample inbox shows only live analysis results; mock_analysis in mock-dms.ts is kept as reference data but never rendered.

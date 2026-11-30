@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { MOCK_DMS, type RiskLevel } from "@/data/mock-dms";
+import { MOCK_DMS, type Analysis, type RiskLevel } from "@/data/mock-dms";
+import { useServerFn } from "@tanstack/react-start";
+import { Loader2, Sparkles, RotateCw } from "lucide-react";
+import { analyseDm } from "@/lib/analyse.functions";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
@@ -34,19 +37,61 @@ export function DemoInbox() {
   const [preselected, setPreselected] = useState(false);
   const [confirm, setConfirm] = useState<BulkKind | null>(null);
 
-  const levelOf = (id: string, base: RiskLevel) => overrides[id] ?? base;
+  const [results, setResults] = useState<Record<string, Analysis>>({});
+  const [status, setStatus] = useState<Record<string, "loading" | "error">>({});
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [running, setRunning] = useState(false);
+  const runAnalyse = useServerFn(analyseDm);
+
+  const levelOf = (id: string): RiskLevel => overrides[id] ?? results[id]?.risk_level ?? "unanalysed";
+
+  const ERRORS: Record<string, string> = {
+    rate_limited: "You've reached the limit for now. Please wait a few minutes and try again.",
+    not_configured: "Analysis isn't set up yet. Please try again later.",
+    unavailable: "We couldn't reach the analysis service. Please try again.",
+    bad_response: "Some messages couldn't be analysed. Tap retry on those rows.",
+  };
+
+  const analyseIds = async (ids: string[]) => {
+    if (ids.length === 0) return;
+    setRunning(true);
+    setErrorMsg(null);
+    setStatus((s) => { const n = { ...s }; for (const id of ids) n[id] = "loading"; return n; });
+    const queue = [...ids];
+    let lastError: string | null = null;
+    const worker = async () => {
+      for (let id = queue.shift(); id; id = queue.shift()) {
+        const dm = MOCK_DMS.find((d) => d.id === id)!;
+        let ok = false;
+        try {
+          const r = await runAnalyse({ data: { sender: dm.sender, message: dm.message } });
+          if (r.ok) { ok = true; setResults((x) => ({ ...x, [id]: r.analysis })); }
+          else lastError = r.error;
+        } catch {
+          lastError = "unavailable";
+        }
+        const done = id;
+        setStatus((s) => { const n = { ...s }; if (ok) delete n[done]; else n[done] = "error"; return n; });
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(5, ids.length) }, worker));
+    setRunning(false);
+    if (lastError) setErrorMsg(ERRORS[lastError] ?? ERRORS["unavailable"] ?? null);
+  };
+  const analyseAll = () => analyseIds(MOCK_DMS.filter((d) => !results[d.id]).map((d) => d.id));
+  const analysedCount = Object.keys(results).length;
   const counts = useMemo(() => {
     const c = { high: 0, medium: 0, low: 0 };
     for (const dm of MOCK_DMS) {
-      const l = overrides[dm.id] ?? dm.mock_analysis.risk_level;
+      const l = overrides[dm.id] ?? results[dm.id]?.risk_level ?? "unanalysed";
       if (l === "high" || l === "medium" || l === "low") c[l]++;
     }
     return c;
-  }, [overrides]);
+  }, [overrides, results]);
 
   const selected = MOCK_DMS.find((d) => d.id === selectedId);
-  const visible = filterIds(MOCK_DMS, (d) => levelOf(d.id, d.mock_analysis.risk_level), filter);
-  const selectable = visible.filter((d) => !done[d.id] && canSelect(filter, levelOf(d.id, d.mock_analysis.risk_level)));
+  const visible = filterIds(MOCK_DMS, (d) => levelOf(d.id), filter);
+  const selectable = visible.filter((d) => !done[d.id] && canSelect(filter, levelOf(d.id)));
   const checkedIds = selectable.filter((d) => checked.has(d.id)).map((d) => d.id);
   const allChecked = selectable.length > 0 && checkedIds.length === selectable.length;
 
@@ -55,7 +100,7 @@ export function DemoInbox() {
     setFilter(next);
     if (next === "high" && !preselected) {
       setPreselected(true);
-      setChecked(new Set(MOCK_DMS.filter((d) => levelOf(d.id, d.mock_analysis.risk_level) === "high" && !done[d.id]).map((d) => d.id)));
+      setChecked(new Set(MOCK_DMS.filter((d) => levelOf(d.id) === "high" && !done[d.id]).map((d) => d.id)));
     } else setChecked(new Set());
   };
   const toggleOne = (id: string, on: boolean) =>
@@ -73,6 +118,20 @@ export function DemoInbox() {
 
   return (
     <div className={cn("flex flex-col", checkedIds.length > 0 && "pb-24")}>
+      <div className="flex flex-col gap-2 px-4 pb-3">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+          <p className="text-sm text-muted-foreground" aria-live="polite">
+            {running ? `Analysing… ${analysedCount} of ${MOCK_DMS.length} done` : analysedCount === MOCK_DMS.length ? "All messages analysed" : analysedCount > 0 ? `${analysedCount} of ${MOCK_DMS.length} analysed` : "Messages haven't been analysed yet."}
+          </p>
+          <Button onClick={analyseAll} disabled={running || analysedCount === MOCK_DMS.length}>
+            {running ? <Loader2 className="animate-spin" /> : <Sparkles />}
+            {running ? "Analysing…" : "Analyse inbox"}
+          </Button>
+        </div>
+        {errorMsg && (
+          <p role="alert" className="rounded-lg bg-risk-medium-soft px-3 py-2 text-sm text-risk-medium">{errorMsg}</p>
+        )}
+      </div>
       <div className="flex flex-wrap gap-2 px-4 pb-3" aria-label="Risk summary">
         <button
           type="button"
@@ -114,7 +173,7 @@ export function DemoInbox() {
 
       <ul className="divide-y border-y">
         {visible.map((dm) => {
-          const level = levelOf(dm.id, dm.mock_analysis.risk_level);
+          const level = levelOf(dm.id);
           const outcome = done[dm.id];
           const showBox = !outcome && canSelect(filter, level);
           const blurred = shouldBlur(level) && !revealed[dm.id];
@@ -154,7 +213,18 @@ export function DemoInbox() {
                       <RiskBadge level={level} />
                     )}
                   </div>
-                  <p className="truncate text-sm text-muted-foreground">{dm.mock_analysis.summary}</p>
+                  {status[dm.id] === "loading" ? (
+                    <p className="flex items-center gap-1.5 text-sm text-muted-foreground"><Loader2 className="size-3.5 animate-spin" /> Analysing…</p>
+                  ) : status[dm.id] === "error" ? (
+                    <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                      Couldn't analyse.
+                      <button type="button" disabled={running} className="inline-flex items-center gap-1 font-semibold text-primary disabled:opacity-50" onClick={(e) => { e.stopPropagation(); analyseIds([dm.id]); }}>
+                        <RotateCw className="size-3.5" /> Retry
+                      </button>
+                    </p>
+                  ) : (
+                    <p className="truncate text-sm text-muted-foreground">{results[dm.id]?.summary ?? "Not analysed yet"}</p>
+                  )}
                   <div className="mt-2 flex items-center gap-2 rounded-lg bg-muted px-3 py-1.5">
                     <p className={cn("min-w-0 flex-1 truncate text-sm", blurred && "select-none blur-sm")} aria-hidden={blurred}>
                       {dm.message}
@@ -203,7 +273,8 @@ export function DemoInbox() {
             <DMDetail
               key={selected.id}
               dm={selected}
-              level={levelOf(selected.id, selected.mock_analysis.risk_level)}
+              analysis={results[selected.id]}
+              level={levelOf(selected.id)}
               onMarkSafe={markSafe}
             />
           )}
