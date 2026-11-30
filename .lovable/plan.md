@@ -23,5 +23,5 @@
 - `src/routes/index.tsx`: screen state adds `loading` / `live`; `ConnectPending` replaced by a loading/error state.
 - Privacy footer unchanged (still accurate). AGENTS.md: record live-inbox rules.
 
-## Open point
-- The uploaded brief stops mid-sentence after "Keep the results of messages already analysed in this session". Remaining requirements/acceptance criteria are not included in this plan yet.
+## Assumption
+- The brief was cut off after the Refresh requirement; this plan treats the text received as the full scope and uses its own loading and error handling.
