@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- DM Shield mock data lives in src/data/mock-dms.ts typed as DM/Analysis; real AI analysis should replace `mock_analysis` with the same shape so UI components stay unchanged.
+- Risk colours are semantic tokens (--risk-*) in src/styles.css; never hard-code risk colours.
