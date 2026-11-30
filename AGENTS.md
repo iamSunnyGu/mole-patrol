@@ -33,3 +33,5 @@ use the editor.
 - Risk colours are semantic tokens (--risk-*) in src/styles.css; never hard-code risk colours.
 - DM detail sheet is non-modal (`modal={false}`) so the Quick exit header stays clickable and in the accessibility tree while it is open; header sits at z-[60].
 - Primary buttons use the `bg-sunset` gradient utility (default Button variant); keep the gradient limited to logo mark, active tab underline and primary buttons.
+- Demo inbox bulk block/spam is simulated in memory and always goes through the ConfirmBulk dialog; never act without it (user safety requirement).
+- Inbox filter/selection rules live in src/lib/inbox-filter.ts with tests in src/test/inbox-filter.test.ts, so logic is testable apart from UI.

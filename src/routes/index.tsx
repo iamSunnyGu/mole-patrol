@@ -3,6 +3,7 @@ import { Shield, Phone, ExternalLink, LifeBuoy, Link2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DemoInbox } from "@/components/dm-shield/demo-inbox";
+import { DisabledBulkButtons } from "@/components/dm-shield/bulk-actions";
 import { PasteDM } from "@/components/dm-shield/paste-dm";
 
 export const Route = createFileRoute("/")({
@@ -53,6 +54,7 @@ function Index() {
               <Link2 className="size-10 text-muted-foreground" />
               <p className="text-lg font-semibold">Connect a test account</p>
               <p className="max-w-sm text-sm text-muted-foreground">Live Instagram triage is in beta and will be available soon.</p>
+              <DisabledBulkButtons />
             </div>
           </TabsContent>
         </Tabs>
