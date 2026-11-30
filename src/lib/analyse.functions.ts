@@ -1,14 +1,16 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
+const unknown = z.literal("unknown");
+
 const input = z.object({
   sender: z.object({
     username: z.string().max(100),
     name: z.string().max(100),
-    has_profile_pic: z.boolean(),
-    follower_count: z.number().int().min(0),
-    follows_you: z.boolean(),
-    you_follow_them: z.boolean(),
+    has_profile_pic: z.union([z.boolean(), unknown]),
+    follower_count: z.union([z.number().int().min(0), unknown]),
+    follows_you: z.union([z.boolean(), unknown]),
+    you_follow_them: z.union([z.boolean(), unknown]),
     is_verified: z.boolean(),
   }),
   message: z.string().min(1).max(2000),

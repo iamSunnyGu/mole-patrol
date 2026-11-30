@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { MOCK_DMS, type Analysis, type RiskLevel } from "@/data/mock-dms";
+import type { Analysis, InboxRow, RiskLevel } from "@/data/mock-dms";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Sparkles, RotateCw } from "lucide-react";
 import { analyseDm } from "@/lib/analyse.functions";
@@ -26,7 +26,9 @@ function useIsDesktop() {
   return desktop;
 }
 
-export function DemoInbox() {
+/** Shared inbox view. `live` = connected Instagram: real profile links, bulk actions disabled. */
+export function DemoInbox({ dms, live = false }: { dms: InboxRow[]; live?: boolean }) {
+  const MOCK_DMS = dms;
   const [overrides, setOverrides] = useState<Record<string, RiskLevel>>({});
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -61,10 +63,12 @@ export function DemoInbox() {
     let lastError: string | null = null;
     const worker = async () => {
       for (let id = queue.shift(); id; id = queue.shift()) {
-        const dm = MOCK_DMS.find((d) => d.id === id)!;
+        const dm = MOCK_DMS.find((d) => d.id === id);
+        if (!dm) continue;
+        const { igsid: _igsid, ...sender } = dm.sender;
         let ok = false;
         try {
-          const r = await runAnalyse({ data: { sender: dm.sender, message: dm.message } });
+          const r = await runAnalyse({ data: { sender, message: dm.message } });
           if (r.ok) { ok = true; setResults((x) => ({ ...x, [id]: r.analysis })); }
           else lastError = r.error;
         } catch {
@@ -79,7 +83,7 @@ export function DemoInbox() {
     if (lastError) setErrorMsg(ERRORS[lastError] ?? ERRORS["unavailable"] ?? null);
   };
   const analyseAll = () => analyseIds(MOCK_DMS.filter((d) => !results[d.id]).map((d) => d.id));
-  const analysedCount = Object.keys(results).length;
+  const analysedCount = MOCK_DMS.filter((d) => results[d.id]).length;
   const counts = useMemo(() => {
     const c = { high: 0, medium: 0, low: 0 };
     for (const dm of MOCK_DMS) {
@@ -87,7 +91,7 @@ export function DemoInbox() {
       if (l === "high" || l === "medium" || l === "low") c[l]++;
     }
     return c;
-  }, [overrides, results]);
+  }, [overrides, results, MOCK_DMS]);
 
   const selected = MOCK_DMS.find((d) => d.id === selectedId);
   const visible = filterIds(MOCK_DMS, (d) => levelOf(d.id), filter);
@@ -106,7 +110,7 @@ export function DemoInbox() {
   const toggleOne = (id: string, on: boolean) =>
     setChecked((c) => { const n = new Set(c); if (on) n.add(id); else n.delete(id); return n; });
   const confirmBulk = () => {
-    if (!confirm) return;
+    if (!confirm || live) return;
     const ids = checkedIds;
     setDone((d) => { const n = { ...d }; for (const id of ids) n[id] = confirm; return n; });
     setChecked(new Set());
@@ -250,7 +254,7 @@ export function DemoInbox() {
         })}
       </ul>
 
-      {checkedIds.length > 0 && <BulkBar count={checkedIds.length} onAction={setConfirm} />}
+      {checkedIds.length > 0 && <BulkBar count={checkedIds.length} onAction={setConfirm} {...(live ? { disabledReason: "Coming soon — Meta's moderation API needs App Review" } : {})} />}
       <ConfirmBulk
         kind={confirm}
         usernames={MOCK_DMS.filter((d) => checkedIds.includes(d.id)).map((d) => d.sender.username)}
@@ -278,6 +282,7 @@ export function DemoInbox() {
               analysis={results[selected.id]}
               level={levelOf(selected.id)}
               onMarkSafe={markSafe}
+              {...(live ? { instagramHref: `https://www.instagram.com/${encodeURIComponent(selected.sender.username)}/` } : {})}
             />
           )}
         </SheetContent>

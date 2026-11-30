@@ -6,3 +6,4 @@
 - [x] Rename "Open in Instagram" to "Report in Instagram" with the grey hint under it.
 - [x] Show "Report to eSafety" for high-risk threat, sextortion and sexual harassment messages.
 - [x] Keep "Report in Instagram" disabled in the sample inbox, never linking to instagram.com.
+- [x] Connect Instagram loads the test account's real DMs into the inbox (Refresh, errors, disabled bulk actions, real report link).

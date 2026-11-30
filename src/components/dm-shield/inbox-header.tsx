@@ -1,7 +1,7 @@
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export function InboxHeader({ account, isSample, onBack, onRefresh }: { account: string; isSample: boolean; onBack: () => void; onRefresh?: () => void }) {
+export function InboxHeader({ account, isSample, onBack, onRefresh, refreshing = false }: { account: string; isSample: boolean; onBack: () => void; onRefresh?: () => void; refreshing?: boolean }) {
   return (
     <div className="flex flex-col">
       {isSample && (
@@ -14,7 +14,7 @@ export function InboxHeader({ account, isSample, onBack, onRefresh }: { account:
         </div>
         <div className="flex items-center gap-1">
           {!isSample && (
-            <Button size="icon" variant="ghost" aria-label="Refresh inbox" onClick={onRefresh}><RefreshCw /></Button>
+            <Button size="sm" variant="outline" onClick={onRefresh} disabled={refreshing}><RefreshCw className={refreshing ? "animate-spin" : ""} /> Refresh inbox</Button>
           )}
           <Button variant="link" className="px-2" onClick={onBack}>{isSample ? "Back" : "Disconnect"}</Button>
         </div>

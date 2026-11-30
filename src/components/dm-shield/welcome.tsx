@@ -1,4 +1,4 @@
-import { Link2, EyeOff, ShieldCheck, Shield, Lock } from "lucide-react";
+import { Loader2, Link2, EyeOff, ShieldCheck, Shield, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const STEPS = [
@@ -37,13 +37,23 @@ export function Welcome({ onConnect, onSample }: { onConnect: () => void; onSamp
   );
 }
 
-export function ConnectPending({ onSample, onBack }: { onSample: () => void; onBack: () => void }) {
+export function ConnectStatus({ error, onSample, onRetry, onBack }: { error: string | null; onSample: () => void; onRetry: () => void; onBack: () => void }) {
   return (
-    <section className="mx-4 mt-10 flex flex-col items-center gap-4 rounded-2xl border p-8 text-center">
-      <Link2 className="size-10 text-primary" />
-      <p className="text-lg font-semibold">Instagram connection is being set up for this demo.</p>
-      <Button size="lg" className="rounded-xl" onClick={onSample}>Try the sample inbox instead</Button>
-      <Button variant="link" onClick={onBack}>Back</Button>
+    <section className="mx-4 mt-10 flex flex-col items-center gap-4 rounded-2xl border p-8 text-center" aria-live="polite">
+      {error ? (
+        <>
+          <Link2 className="size-10 text-primary" />
+          <p role="alert" className="text-lg font-semibold">{error}</p>
+          <Button size="lg" className="rounded-xl" onClick={onSample}>Try the sample inbox</Button>
+          <Button variant="outline" onClick={onRetry}>Try again</Button>
+          <Button variant="link" onClick={onBack}>Back</Button>
+        </>
+      ) : (
+        <>
+          <Loader2 className="size-10 animate-spin text-primary" />
+          <p className="text-lg font-semibold">Loading your Instagram messages…</p>
+        </>
+      )}
     </section>
   );
 }

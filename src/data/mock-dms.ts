@@ -1,13 +1,18 @@
 export type RiskLevel = "high" | "medium" | "low" | "unanalysed";
 
+/** Live Instagram messages can't read sender profiles, so those signals are "unknown". */
+export type Unknown = "unknown";
+
 export interface Sender {
   username: string;
   name: string;
-  has_profile_pic: boolean;
-  follower_count: number;
-  follows_you: boolean;
-  you_follow_them: boolean;
+  has_profile_pic: boolean | Unknown;
+  follower_count: number | Unknown;
+  follows_you: boolean | Unknown;
+  you_follow_them: boolean | Unknown;
   is_verified: boolean;
+  /** Instagram-scoped sender id (live rows only). Never logged, never sent to Claude. */
+  igsid?: string;
 }
 
 export interface Analysis {
@@ -19,11 +24,15 @@ export interface Analysis {
   recommended_action: string;
 }
 
-export interface DM {
+/** One inbox row, shared by the sample and the live Instagram inbox. */
+export interface InboxRow {
   id: string;
   created_time: string;
   sender: Sender;
   message: string;
+}
+
+export interface DM extends InboxRow {
   mock_analysis: Analysis;
 }
 

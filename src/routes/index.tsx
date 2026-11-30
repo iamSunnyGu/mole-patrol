@@ -1,9 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { syncInstagramInbox } from "@/lib/instagram.functions";
+import { MOCK_DMS, type InboxRow } from "@/data/mock-dms";
 import { Shield, Phone, ExternalLink, LifeBuoy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DemoInbox } from "@/components/dm-shield/demo-inbox";
-import { Welcome, ConnectPending } from "@/components/dm-shield/welcome";
+import { Welcome, ConnectStatus } from "@/components/dm-shield/welcome";
 import { InboxHeader } from "@/components/dm-shield/inbox-header";
 
 export const Route = createFileRoute("/")({
@@ -21,9 +24,42 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const [screen, setScreen] = useState<"welcome" | "connecting" | "inbox">("welcome");
+  const [screen, setScreen] = useState<"welcome" | "connecting" | "inbox" | "live">("welcome");
   const [session, setSession] = useState(0);
   const openSample = () => { setSession((n) => n + 1); setScreen("inbox"); };
+  const sync = useServerFn(syncInstagramInbox);
+  const [live, setLive] = useState<{ username: string; rows: InboxRow[] } | null>(null);
+  const [connectError, setConnectError] = useState<string | null>(null);
+  const [refreshError, setRefreshError] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const IG_ERRORS = { expired: "Instagram connection expired — try the sample inbox", unavailable: "Couldn't reach Instagram — try the sample inbox" } as const;
+  const load = async () => {
+    try {
+      const r = await sync();
+      return r.ok ? r : { ok: false as const, message: IG_ERRORS[r.error] };
+    } catch {
+      return { ok: false as const, message: IG_ERRORS.unavailable };
+    }
+  };
+  const connect = async () => {
+    setScreen("connecting");
+    setConnectError(null);
+    const r = await load();
+    if (!r.ok) { setConnectError(r.message); return; }
+    setLive({ username: r.username, rows: r.rows });
+    setRefreshError(null);
+    setSession((n) => n + 1);
+    setScreen("live");
+  };
+  const refresh = async () => {
+    setRefreshing(true);
+    const r = await load();
+    setRefreshing(false);
+    if (!r.ok) { setRefreshError(r.message); return; }
+    setRefreshError(null);
+    setLive({ username: r.username, rows: r.rows });
+  };
+  const leave = () => { setLive(null); setScreen("welcome"); };
   return (
     <div className="min-h-screen">
       <header className="pointer-events-auto sticky top-0 z-[60] border-b bg-background/90 backdrop-blur">
@@ -44,12 +80,22 @@ function Index() {
       </header>
 
       <main className="mx-auto flex max-w-[600px] flex-col gap-6 pb-6">
-        {screen === "welcome" && <Welcome onConnect={() => setScreen("connecting")} onSample={openSample} />}
-        {screen === "connecting" && <ConnectPending onSample={openSample} onBack={() => setScreen("welcome")} />}
+        {screen === "welcome" && <Welcome onConnect={connect} onSample={openSample} />}
+        {screen === "connecting" && <ConnectStatus error={connectError} onSample={openSample} onRetry={connect} onBack={() => setScreen("welcome")} />}
         {screen === "inbox" && (
           <div className="flex flex-col gap-2">
             <InboxHeader account="@sample_creator" isSample onBack={() => setScreen("welcome")} />
-            <DemoInbox key={session} />
+            <DemoInbox key={session} dms={MOCK_DMS} />
+          </div>
+        )}
+        {screen === "live" && live && (
+          <div className="flex flex-col gap-2">
+            <InboxHeader account={`Connected: @${live.username}`} isSample={false} onBack={leave} onRefresh={refresh} refreshing={refreshing} />
+            {refreshError && (
+              <p role="alert" className="mx-4 rounded-lg bg-risk-medium-soft px-3 py-2 text-sm text-risk-medium">{refreshError}</p>
+            )}
+            {live.rows.length === 0 && <p className="px-4 text-sm text-muted-foreground">No incoming messages yet.</p>}
+            <DemoInbox key={session} dms={live.rows} live />
           </div>
         )}
 

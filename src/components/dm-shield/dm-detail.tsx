@@ -1,7 +1,7 @@
 import { ExternalLink, ShieldAlert, ShieldCheck, UserRound, MessageSquareWarning, Lightbulb, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import type { Analysis, DM, RiskLevel } from "@/data/mock-dms";
+import type { Analysis, InboxRow, RiskLevel } from "@/data/mock-dms";
 import { needsESafetyReport } from "@/lib/analysis-parse";
 import { RiskBadge, shouldBlur } from "./risk";
 import { SenderAvatar } from "./avatar";
@@ -29,13 +29,13 @@ export function DMDetail({
   onClose,
   instagramHref,
 }: {
-  dm: DM;
+  dm: InboxRow;
   analysis?: Analysis | undefined;
   level: RiskLevel;
   onMarkSafe: () => void;
   onClose?: () => void;
   /**
-   * Profile URL for a connected Instagram account, i.e. `https://instagram.com/{username}`,
+   * Profile URL for a connected Instagram account, i.e. `https://www.instagram.com/{username}/`,
    * opened in a new tab. Left undefined for the sample inbox: those usernames are fictional
    * and may belong to real people, so the button stays disabled and never links out.
    */
@@ -52,7 +52,7 @@ export function DMDetail({
         <div className="min-w-0">
           <p className="truncate text-base font-semibold">{dm.sender.username}</p>
           <p className="text-xs text-muted-foreground">
-            {dm.sender.follower_count.toLocaleString()} followers ·{" "}
+            {dm.sender.follower_count === "unknown" ? "Account signals: not available yet" : `${dm.sender.follower_count.toLocaleString()} followers`} ·{" "}
             {new Date(dm.created_time).toLocaleString("en-AU", { dateStyle: "medium", timeStyle: "short", timeZone: "Australia/Melbourne" })}
           </p>
         </div>

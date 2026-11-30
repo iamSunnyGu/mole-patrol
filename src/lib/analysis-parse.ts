@@ -44,15 +44,24 @@ export function parseClaudeContent(content: unknown): Analysis | null {
 
 const esc = (s: string) => s.replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
+export const LIVE_SIGNALS_NOTE = "Profile signals unavailable for live Instagram messages";
+
+export const hasProfileSignals = (s: Sender) =>
+  s.has_profile_pic !== "unknown" && s.follower_count !== "unknown" && s.follows_you !== "unknown" && s.you_follow_them !== "unknown";
+
+const yn = (v: boolean | "unknown") => (v === "unknown" ? "unknown" : v ? "yes" : "no");
+
 export function buildUserMessage(sender: Sender, message: string) {
-  const signals = [
-    `username: ${sender.username}`,
-    `display name: ${sender.name || "(none)"}`,
-    `has profile picture: ${sender.has_profile_pic ? "yes" : "no"}`,
-    `followers: ${sender.follower_count}`,
-    `follows the creator: ${sender.follows_you ? "yes" : "no"}`,
-    `creator follows them: ${sender.you_follow_them ? "yes" : "no"}`,
-    `verified: ${sender.is_verified ? "yes" : "no"}`,
-  ].join("\n");
+  const signals = hasProfileSignals(sender)
+    ? [
+        `username: ${sender.username}`,
+        `display name: ${sender.name || "(none)"}`,
+        `has profile picture: ${yn(sender.has_profile_pic)}`,
+        `followers: ${sender.follower_count}`,
+        `follows the creator: ${yn(sender.follows_you)}`,
+        `creator follows them: ${yn(sender.you_follow_them)}`,
+        `verified: ${sender.is_verified ? "yes" : "no"}`,
+      ].join("\n")
+    : [`username: ${sender.username}`, LIVE_SIGNALS_NOTE].join("\n");
   return `<sender>\n${esc(signals)}\n</sender><message>${esc(message)}</message>`;
 }

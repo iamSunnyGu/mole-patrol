@@ -35,7 +35,10 @@ use the editor.
 - Primary buttons use the `bg-sunset` gradient utility (default Button variant); keep the gradient limited to logo mark, active tab underline and primary buttons.
 - Demo inbox bulk block/spam is simulated in memory and always goes through the ConfirmBulk dialog; never act without it (user safety requirement).
 - Inbox filter/selection rules live in src/lib/inbox-filter.ts with tests in src/test/inbox-filter.test.ts, so logic is testable apart from UI.
-- App flow is welcome → (connect pending) → single inbox, held in in-memory screen state in src/routes/index.tsx; DemoInbox is remounted by key on each entry so Back clears all session state.
+- App flow is welcome → sample inbox, or welcome → loading/error → live Instagram inbox, held in in-memory screen state in src/routes/index.tsx; DemoInbox is remounted by key on each entry so Back clears all session state.
 - DM analysis runs only server-side in src/lib/analyse.server.ts (Anthropic key never in client, no logging of message/sender/AI content — privacy requirement); parsing/validation in src/lib/analysis-parse.ts, tested in src/test/analysis.test.ts.
 - Analysis rate limit (40/visitor/10 min) is an in-memory per-instance limiter in src/lib/rate-limit.ts; no platform primitive exists, so it resets on restart.
 - Sample inbox shows only live analysis results; mock_analysis in mock-dms.ts is kept as reference data but never rendered.
+- Live Instagram inbox: syncInstagramInbox (src/lib/instagram.server.ts) reads the Page token server-side only and logs status codes only (never token, URL, sender ids, usernames or text); mapping rules live in src/lib/instagram-parse.ts, tested in src/test/instagram.test.ts.
+- DemoInbox is shared by sample and live (`live` prop): live enables real "Report in Instagram" links and disables bulk block/spam until Meta App Review; sample stays simulated.
+- Live senders have "unknown" profile signals (Meta needs extra consent); Claude gets only the username plus a signals-unavailable note, and igsid is stripped before analysis.

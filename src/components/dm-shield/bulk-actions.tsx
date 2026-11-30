@@ -1,3 +1,4 @@
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -15,10 +16,23 @@ export function BulkButtons({ count, onAction, disabled }: { count: number; onAc
   );
 }
 
-export function BulkBar({ count, onAction }: { count: number; onAction: (k: BulkKind) => void }) {
+export function BulkBar({ count, onAction, disabledReason }: { count: number; onAction: (k: BulkKind) => void; disabledReason?: string }) {
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 backdrop-blur pb-[env(safe-area-inset-bottom)]" data-testid="bulk-bar">
-      <div className="mx-auto max-w-[600px] px-4 py-3"><BulkButtons count={count} onAction={onAction} /></div>
+      <div className="mx-auto max-w-[600px] px-4 py-3">
+        {disabledReason ? (
+          <TooltipProvider delayDuration={0}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div tabIndex={0} aria-label={disabledReason}><BulkButtons count={count} disabled /></div>
+              </TooltipTrigger>
+              <TooltipContent side="top">{disabledReason}</TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        ) : (
+          <BulkButtons count={count} onAction={onAction} />
+        )}
+      </div>
     </div>
   );
 }

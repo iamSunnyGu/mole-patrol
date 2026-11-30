@@ -25,12 +25,12 @@ export function SenderAvatar({ sender, level, size = "md" }: { sender: Sender; l
       className={cn(
         "flex shrink-0 items-center justify-center rounded-full font-semibold",
         size === "lg" ? "size-14 text-base" : "size-12 text-sm",
-        sender.has_profile_pic ? "bg-avatar text-avatar-foreground" : "bg-avatar-empty text-avatar-empty-foreground",
+        sender.has_profile_pic !== false ? "bg-avatar text-avatar-foreground" : "bg-avatar-empty text-avatar-empty-foreground",
         RING[level],
       )}
       aria-hidden
     >
-      {sender.has_profile_pic ? initials(sender) : <UserRound className="size-1/2" />}
+      {sender.has_profile_pic !== false ? initials(sender) : <UserRound className="size-1/2" />}
     </div>
   );
 }
