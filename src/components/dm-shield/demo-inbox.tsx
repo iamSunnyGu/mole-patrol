@@ -11,7 +11,7 @@ import { DMDetail } from "./dm-detail";
 import { SenderAvatar } from "./avatar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
-import { BulkBar, ConfirmBlockSender, ConfirmBulk, type BulkKind } from "./bulk-actions";
+import { BLOCK_DEMO_TOAST, BulkBar, ConfirmBlockSender, ConfirmBulk, type BulkKind } from "./bulk-actions";
 import { needsEvidenceWarning } from "@/lib/analysis-parse";
 import { canSelect, filterIds, toggleFilter, type RiskFilter } from "@/lib/inbox-filter";
 
@@ -37,7 +37,8 @@ export function DemoInbox({ dms, live = false, blockedSenders, onBlock, onUnbloc
   onUnblock?: (username: string) => void;
 }) {
   const MOCK_DMS = dms;
-  const [blockAsk, setBlockAsk] = useState<string | null>(null);
+  // Evidence flag is captured on click: opening the dialog can close the non-modal sheet and clear `selected`.
+  const [blockAsk, setBlockAsk] = useState<{ username: string; evidence: boolean } | null>(null);
   const [overrides, setOverrides] = useState<Record<string, RiskLevel>>({});
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -128,6 +129,18 @@ export function DemoInbox({ dms, live = false, blockedSenders, onBlock, onUnbloc
     toast.success(confirm === "spam" ? `${ids.length} accounts moved to spam (demo only)` : `${ids.length} accounts blocked (demo only)`);
     setConfirm(null);
   };
+
+  const sampleIdsOf = (u: string) => dms.filter((d) => d.sender.username === u).map((d) => d.id);
+  const unblockSampleSender = (u: string) =>
+    setDone((d) => { const n = { ...d }; for (const id of sampleIdsOf(u)) if (n[id] === "block") delete n[id]; return n; });
+  const blockSampleSender = (u: string) => {
+    setDone((d) => { const n = { ...d }; for (const id of sampleIdsOf(u)) n[id] = "block"; return n; });
+    setChecked((c) => { const n = new Set(c); for (const id of sampleIdsOf(u)) n.delete(id); return n; });
+    toast(BLOCK_DEMO_TOAST, { action: { label: "Undo", onClick: () => unblockSampleSender(u) } });
+  };
+  const isBlocked = (u: string) => live ? !!blockedSenders?.has(u) : sampleIdsOf(u).some((id) => sampleDone[id] === "block");
+  const block = live ? onBlock : blockSampleSender;
+  const unblock = live ? onUnblock : unblockSampleSender;
 
   const markSafe = () => selected && setOverrides((o) => ({ ...o, [selected.id]: "low" }));
 
@@ -225,8 +238,8 @@ export function DemoInbox({ dms, live = false, blockedSenders, onBlock, onUnbloc
                         <span className="rounded-full border px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
                           {outcome === "spam" ? "Moved to spam (demo)" : "Blocked (demo)"}
                         </span>
-                        {live && onUnblock && (
-                          <button type="button" className="inline-flex items-center gap-1 text-xs font-semibold text-primary" onClick={(e) => { e.stopPropagation(); onUnblock(dm.sender.username); }}>
+                        {outcome === "block" && unblock && (
+                          <button type="button" className="inline-flex items-center gap-1 text-xs font-semibold text-primary" onClick={(e) => { e.stopPropagation(); unblock(dm.sender.username); }}>
                             <Undo2 className="size-3.5" /> Undo
                           </button>
                         )}
@@ -281,10 +294,10 @@ export function DemoInbox({ dms, live = false, blockedSenders, onBlock, onUnbloc
       />
 
       <ConfirmBlockSender
-        username={blockAsk}
-        evidence={!!selected && needsEvidenceWarning(levelOf(selected.id), results[selected.id]?.category)}
+        username={blockAsk?.username ?? null}
+        evidence={!!blockAsk?.evidence}
         onCancel={() => setBlockAsk(null)}
-        onConfirm={() => { if (blockAsk) onBlock?.(blockAsk); setBlockAsk(null); }}
+        onConfirm={() => { if (blockAsk) block?.(blockAsk.username); setBlockAsk(null); }}
       />
 
       <Sheet modal={false} open={!!selected} onOpenChange={(o) => !o && setSelectedId(null)}>
@@ -307,10 +320,10 @@ export function DemoInbox({ dms, live = false, blockedSenders, onBlock, onUnbloc
               analysis={results[selected.id]}
               level={levelOf(selected.id)}
               onMarkSafe={markSafe}
-              {...(live && onBlock && onUnblock ? {
-                onBlock: () => setBlockAsk(selected.sender.username),
-                blocked: !!blockedSenders?.has(selected.sender.username),
-                onUndoBlock: () => onUnblock(selected.sender.username),
+              {...(block && unblock ? {
+                onBlock: () => setBlockAsk({ username: selected.sender.username, evidence: needsEvidenceWarning(levelOf(selected.id), results[selected.id]?.category) }),
+                blocked: isBlocked(selected.sender.username),
+                onUndoBlock: () => unblock(selected.sender.username),
               } : {})}
               {...(live ? { instagramHref: `https://www.instagram.com/${encodeURIComponent(selected.sender.username)}/` } : {})}
             />

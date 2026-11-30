@@ -37,6 +37,8 @@ export function BulkBar({ count, onAction, disabledReason }: { count: number; on
   );
 }
 
+export const BLOCK_DEMO_TOAST = "Demo only — nothing was sent to Instagram. Real blocking needs Meta App Review.";
+
 export const EVIDENCE_LINE = "Take a screenshot of this message first — you may need it as evidence for eSafety or police.";
 
 export function ConfirmBlockSender({ username, evidence, onCancel, onConfirm }: { username: string | null; evidence: boolean; onCancel: () => void; onConfirm: () => void }) {

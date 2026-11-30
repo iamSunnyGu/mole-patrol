@@ -8,6 +8,7 @@ import { Shield, Phone, ExternalLink, LifeBuoy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DemoInbox } from "@/components/dm-shield/demo-inbox";
 import { Welcome, ConnectStatus } from "@/components/dm-shield/welcome";
+import { BLOCK_DEMO_TOAST } from "@/components/dm-shield/bulk-actions";
 import { InboxHeader } from "@/components/dm-shield/inbox-header";
 
 export const Route = createFileRoute("/")({
@@ -64,7 +65,7 @@ function Index() {
   const unblock = (u: string) => setBlocked((b) => { const n = new Set(b); n.delete(u); return n; });
   const block = (u: string) => {
     setBlocked((b) => new Set(b).add(u));
-    toast("Demo only — nothing was sent to Instagram. Real blocking needs Meta App Review.", { action: { label: "Undo", onClick: () => unblock(u) } });
+    toast(BLOCK_DEMO_TOAST, { action: { label: "Undo", onClick: () => unblock(u) } });
   };
   const leave = () => { setLive(null); setBlocked(new Set()); setScreen("welcome"); };
   return (
