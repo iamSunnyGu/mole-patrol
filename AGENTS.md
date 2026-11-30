@@ -35,3 +35,4 @@ use the editor.
 - Primary buttons use the `bg-sunset` gradient utility (default Button variant); keep the gradient limited to logo mark, active tab underline and primary buttons.
 - Demo inbox bulk block/spam is simulated in memory and always goes through the ConfirmBulk dialog; never act without it (user safety requirement).
 - Inbox filter/selection rules live in src/lib/inbox-filter.ts with tests in src/test/inbox-filter.test.ts, so logic is testable apart from UI.
+- App flow is welcome → (connect pending) → single inbox, held in in-memory screen state in src/routes/index.tsx; DemoInbox is remounted by key on each entry so Back clears all session state.

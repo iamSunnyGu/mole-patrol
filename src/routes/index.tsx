@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Shield, Phone, ExternalLink, LifeBuoy, Link2 } from "lucide-react";
+import { useState } from "react";
+import { Shield, Phone, ExternalLink, LifeBuoy } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DemoInbox } from "@/components/dm-shield/demo-inbox";
-import { DisabledBulkButtons } from "@/components/dm-shield/bulk-actions";
-import { PasteDM } from "@/components/dm-shield/paste-dm";
+import { Welcome, ConnectPending } from "@/components/dm-shield/welcome";
+import { InboxHeader } from "@/components/dm-shield/inbox-header";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -21,6 +21,9 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  const [screen, setScreen] = useState<"welcome" | "connecting" | "inbox">("welcome");
+  const [session, setSession] = useState(0);
+  const openSample = () => { setSession((n) => n + 1); setScreen("inbox"); };
   return (
     <div className="min-h-screen">
       <header className="pointer-events-auto sticky top-0 z-[60] border-b bg-background/90 backdrop-blur">
@@ -41,23 +44,14 @@ function Index() {
       </header>
 
       <main className="mx-auto flex max-w-[600px] flex-col gap-6 pb-6">
-        <Tabs defaultValue="inbox" className="gap-4">
-          <TabsList className="h-auto w-full justify-between rounded-none border-b bg-transparent p-0">
-            <TabsTrigger value="inbox" className="relative flex-1 rounded-none bg-transparent px-2 py-3 text-xs font-semibold text-muted-foreground shadow-none data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-sunset after:opacity-0 data-[state=active]:after:opacity-100 sm:text-sm">Demo inbox</TabsTrigger>
-            <TabsTrigger value="paste" className="relative flex-1 rounded-none bg-transparent px-2 py-3 text-xs font-semibold text-muted-foreground shadow-none data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-sunset after:opacity-0 data-[state=active]:after:opacity-100 sm:text-sm">Paste a DM</TabsTrigger>
-            <TabsTrigger value="live" className="relative flex-1 rounded-none bg-transparent px-2 py-3 text-xs font-semibold text-muted-foreground shadow-none data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-sunset after:opacity-0 data-[state=active]:after:opacity-100 sm:text-sm">Live Instagram (beta)</TabsTrigger>
-          </TabsList>
-          <TabsContent value="inbox"><DemoInbox /></TabsContent>
-          <TabsContent value="paste"><PasteDM /></TabsContent>
-          <TabsContent value="live">
-            <div className="flex flex-col items-center gap-3 mx-4 rounded-xl border border-dashed p-10 text-center">
-              <Link2 className="size-10 text-muted-foreground" />
-              <p className="text-lg font-semibold">Connect a test account</p>
-              <p className="max-w-sm text-sm text-muted-foreground">Live Instagram triage is in beta and will be available soon.</p>
-              <DisabledBulkButtons />
-            </div>
-          </TabsContent>
-        </Tabs>
+        {screen === "welcome" && <Welcome onConnect={() => setScreen("connecting")} onSample={openSample} />}
+        {screen === "connecting" && <ConnectPending onSample={openSample} onBack={() => setScreen("welcome")} />}
+        {screen === "inbox" && (
+          <div className="flex flex-col gap-2">
+            <InboxHeader account="@sample_creator" isSample onBack={() => setScreen("welcome")} />
+            <DemoInbox key={session} />
+          </div>
+        )}
 
         <section className="border-y px-4 py-5" aria-labelledby="help-title">
           <h2 id="help-title" className="mb-3 flex items-center gap-2 text-base font-semibold">

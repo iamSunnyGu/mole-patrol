@@ -1,5 +1,4 @@
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -21,21 +20,6 @@ export function BulkBar({ count, onAction }: { count: number; onAction: (k: Bulk
     <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 backdrop-blur pb-[env(safe-area-inset-bottom)]" data-testid="bulk-bar">
       <div className="mx-auto max-w-[600px] px-4 py-3"><BulkButtons count={count} onAction={onAction} /></div>
     </div>
-  );
-}
-
-export function DisabledBulkButtons() {
-  return (
-    <TooltipProvider delayDuration={100}>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <span tabIndex={0} className="block w-full max-w-sm">
-            <span className="pointer-events-none block"><BulkButtons count={0} disabled /></span>
-          </span>
-        </TooltipTrigger>
-        <TooltipContent>Coming soon — needs Meta's moderation API approval</TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
   );
 }
 
