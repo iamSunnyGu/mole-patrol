@@ -31,3 +31,5 @@ use the editor.
 
 - DM Shield mock data lives in src/data/mock-dms.ts typed as DM/Analysis; real AI analysis should replace `mock_analysis` with the same shape so UI components stay unchanged.
 - Risk colours are semantic tokens (--risk-*) in src/styles.css; never hard-code risk colours.
+- DM detail sheet is non-modal (`modal={false}`) so the Quick exit header stays clickable and in the accessibility tree while it is open; header sits at z-[60].
+- Primary buttons use the `bg-sunset` gradient utility (default Button variant); keep the gradient limited to logo mark, active tab underline and primary buttons.

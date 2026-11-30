@@ -1,15 +1,29 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MOCK_DMS, type RiskLevel } from "@/data/mock-dms";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { RiskBadge, shouldBlur } from "./risk";
 import { DMDetail } from "./dm-detail";
-import { ShieldCheck } from "lucide-react";
+import { SenderAvatar } from "./avatar";
+
+function useIsDesktop() {
+  const [desktop, setDesktop] = useState(false);
+  useEffect(() => {
+    const mql = window.matchMedia("(min-width: 1024px)");
+    const on = () => setDesktop(mql.matches);
+    on();
+    mql.addEventListener("change", on);
+    return () => mql.removeEventListener("change", on);
+  }, []);
+  return desktop;
+}
 
 export function DemoInbox() {
   const [overrides, setOverrides] = useState<Record<string, RiskLevel>>({});
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const desktop = useIsDesktop();
 
   const levelOf = (id: string, base: RiskLevel) => overrides[id] ?? base;
   const counts = useMemo(() => {
@@ -24,18 +38,9 @@ export function DemoInbox() {
   const selected = MOCK_DMS.find((d) => d.id === selectedId);
   const markSafe = () => selected && setOverrides((o) => ({ ...o, [selected.id]: "low" }));
 
-  const detail = selected ? (
-    <DMDetail
-      key={selected.id}
-      dm={selected}
-      level={levelOf(selected.id, selected.mock_analysis.risk_level)}
-      onMarkSafe={markSafe}
-    />
-  ) : null;
-
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-3 gap-3" aria-label="Risk summary">
+    <div className="flex flex-col">
+      <div className="flex gap-2 px-4 pb-3" aria-label="Risk summary">
         {(
           [
             ["high", "High risk", "text-risk-high bg-risk-high-soft"],
@@ -43,46 +48,47 @@ export function DemoInbox() {
             ["low", "Low risk", "text-risk-low bg-risk-low-soft"],
           ] as const
         ).map(([k, label, cls]) => (
-          <div key={k} className={cn("rounded-2xl p-3 sm:p-4", cls)}>
-            <p className="text-2xl font-bold sm:text-3xl" data-testid={`count-${k}`}>{counts[k]}</p>
-            <p className="text-xs font-medium sm:text-sm">{label}</p>
+          <div key={k} className={cn("flex items-baseline gap-1.5 rounded-full px-3 py-1", cls)}>
+            <span className="text-sm font-bold" data-testid={`count-${k}`}>{counts[k]}</span>
+            <span className="text-xs font-medium">{label}</span>
           </div>
         ))}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
-        <ul className="flex flex-col gap-2">
-          {MOCK_DMS.map((dm) => {
-            const level = levelOf(dm.id, dm.mock_analysis.risk_level);
-            const blurred = shouldBlur(level) && !revealed[dm.id];
-            const active = dm.id === selectedId;
-            return (
-              <li key={dm.id}>
-                <div
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`Open message from ${dm.sender.username}`}
-                  onClick={() => setSelectedId(dm.id)}
-                  onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setSelectedId(dm.id)}
-                  className={cn(
-                    "cursor-pointer rounded-2xl border bg-card p-4 text-left shadow-soft transition-colors hover:border-primary/40",
-                    active && "border-primary ring-2 ring-primary/20",
-                  )}
-                >
-                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-                    <p className="truncate font-semibold">@{dm.sender.username}</p>
+      <ul className="divide-y border-y">
+        {MOCK_DMS.map((dm) => {
+          const level = levelOf(dm.id, dm.mock_analysis.risk_level);
+          const blurred = shouldBlur(level) && !revealed[dm.id];
+          const active = dm.id === selectedId;
+          return (
+            <li key={dm.id}>
+              <div
+                role="button"
+                tabIndex={0}
+                aria-label={`Open message from ${dm.sender.username}`}
+                onClick={() => setSelectedId(dm.id)}
+                onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setSelectedId(dm.id)}
+                className={cn(
+                  "flex cursor-pointer gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/60",
+                  active && "bg-muted",
+                )}
+              >
+                <SenderAvatar sender={dm.sender} level={level} />
+                <div className="min-w-0 flex-1">
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+                    <p className="truncate text-sm font-semibold">{dm.sender.username}</p>
                     <RiskBadge level={level} />
                   </div>
-                  <p className="mt-1 text-sm text-muted-foreground">{dm.mock_analysis.summary}</p>
-                  <div className="mt-3 flex items-center gap-3 rounded-xl bg-muted px-3 py-2">
-                    <p className={cn("min-w-0 flex-1 text-sm", blurred && "select-none blur-sm")} aria-hidden={blurred}>
+                  <p className="truncate text-sm text-muted-foreground">{dm.mock_analysis.summary}</p>
+                  <div className="mt-2 flex items-center gap-2 rounded-lg bg-muted px-3 py-1.5">
+                    <p className={cn("min-w-0 flex-1 truncate text-sm", blurred && "select-none blur-sm")} aria-hidden={blurred}>
                       {dm.message}
                     </p>
                     {blurred && (
                       <Button
                         size="sm"
-                        variant="secondary"
-                        className="shrink-0"
+                        variant="ghost"
+                        className="h-7 shrink-0 px-2 text-xs font-semibold"
                         onClick={(e) => {
                           e.stopPropagation();
                           setRevealed((r) => ({ ...r, [dm.id]: true }));
@@ -93,34 +99,33 @@ export function DemoInbox() {
                     )}
                   </div>
                 </div>
-              </li>
-            );
-          })}
-        </ul>
-
-        <aside className="hidden lg:block">
-          <div className="sticky top-4 rounded-3xl border bg-card p-6 shadow-soft">
-            {detail ?? (
-              <div className="flex flex-col items-center gap-3 py-12 text-center text-muted-foreground">
-                <ShieldCheck className="size-10 text-primary" />
-                <p className="text-sm">Choose a message to see why it was flagged.</p>
               </div>
-            )}
-          </div>
-        </aside>
-      </div>
+            </li>
+          );
+        })}
+      </ul>
 
-      {selected && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-background p-4 lg:hidden" role="dialog" aria-label="Message details">
-          <DMDetail
-            key={selected.id + "-m"}
-            dm={selected}
-            level={levelOf(selected.id, selected.mock_analysis.risk_level)}
-            onMarkSafe={markSafe}
-            onClose={() => setSelectedId(null)}
-          />
-        </div>
-      )}
+      <Sheet modal={false} open={!!selected} onOpenChange={(o) => !o && setSelectedId(null)}>
+        <SheetContent
+          side={desktop ? "right" : "bottom"}
+          overlayClassName="bg-foreground/30"
+          className={cn(
+            "overflow-y-auto p-5",
+            desktop ? "w-full sm:max-w-md" : "max-h-[85vh] rounded-t-3xl pt-3",
+          )}
+        >
+          <SheetTitle className="sr-only">Message details</SheetTitle>
+          {!desktop && <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-border" aria-hidden />}
+          {selected && (
+            <DMDetail
+              key={selected.id}
+              dm={selected}
+              level={levelOf(selected.id, selected.mock_analysis.risk_level)}
+              onMarkSafe={markSafe}
+            />
+          )}
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

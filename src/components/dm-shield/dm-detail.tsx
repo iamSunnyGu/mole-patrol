@@ -2,13 +2,14 @@ import { ExternalLink, ShieldCheck, UserRound, MessageSquareWarning, Lightbulb, 
 import { Button } from "@/components/ui/button";
 import type { DM, RiskLevel } from "@/data/mock-dms";
 import { RiskBadge, shouldBlur } from "./risk";
+import { SenderAvatar } from "./avatar";
 import { useState } from "react";
 
 function FlagList({ items }: { items: string[] }) {
   return (
     <ul className="flex flex-wrap gap-2">
       {items.map((f) => (
-        <li key={f} className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
+        <li key={f} className="rounded-full border px-3 py-1 text-xs font-medium text-secondary-foreground">
           {f}
         </li>
       ))}
@@ -31,10 +32,11 @@ export function DMDetail({
   const a = dm.mock_analysis;
   const blurred = shouldBlur(level) && !revealed;
   return (
-    <div className="flex flex-col gap-5" key={dm.id}>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+    <div className="flex flex-col gap-4" key={dm.id}>
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 pr-8">
+        <SenderAvatar sender={dm.sender} level={level} size="lg" />
         <div className="min-w-0">
-          <p className="truncate text-lg font-semibold">@{dm.sender.username}</p>
+          <p className="truncate text-base font-semibold">{dm.sender.username}</p>
           <p className="text-xs text-muted-foreground">
             {dm.sender.follower_count.toLocaleString()} followers ·{" "}
             {new Date(dm.created_time).toLocaleString("en-AU", { dateStyle: "medium", timeStyle: "short", timeZone: "Australia/Melbourne" })}
@@ -50,7 +52,7 @@ export function DMDetail({
         </div>
       </div>
 
-      <section className="rounded-2xl bg-muted p-4">
+      <section className="rounded-xl bg-muted p-3">
         <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Summary</h3>
         <p className="text-sm">{a.summary}</p>
       </section>
@@ -68,8 +70,8 @@ export function DMDetail({
         <FlagList items={a.content_flags} />
       </section>
 
-      <section className="rounded-2xl border border-primary/20 bg-accent p-4">
-        <h3 className="mb-1 flex items-center gap-2 text-sm font-semibold text-accent-foreground">
+      <section className="border-y py-3">
+        <h3 className="mb-1 flex items-center gap-2 text-sm font-semibold ">
           <Lightbulb className="size-4" /> Recommended action
         </h3>
         <p className="text-sm font-medium capitalize">{level === "low" ? "No action needed" : a.recommended_action}</p>
@@ -77,7 +79,7 @@ export function DMDetail({
 
       <section>
         <h3 className="mb-2 text-sm font-semibold">Message</h3>
-        <div className="relative overflow-hidden rounded-2xl border bg-card p-4">
+        <div className="relative overflow-hidden rounded-xl border bg-card p-3">
           <p className={blurred ? "select-none blur-md" : ""} aria-hidden={blurred}>
             {dm.message}
           </p>

@@ -11,9 +11,9 @@ export function PasteDM() {
   const [message, setMessage] = useState("");
   const [analysed, setAnalysed] = useState(false);
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+    <div className="flex flex-col gap-4 px-4">
       <form
-        className="flex flex-col gap-5 rounded-3xl border bg-card p-5 shadow-soft sm:p-6"
+        className="flex flex-col gap-5"
         onSubmit={(e) => {
           e.preventDefault();
           setAnalysed(true);
@@ -40,17 +40,17 @@ export function PasteDM() {
             ["dm-follows-you", "Follows you"],
             ["dm-you-follow", "You follow them"],
           ].map(([id, label]) => (
-            <div key={id} className="flex items-center justify-between gap-3 rounded-xl bg-muted px-4 py-3">
+            <div key={id} className="flex items-center justify-between gap-3 border-b py-3">
               <Label htmlFor={id}>{label}</Label>
               <Switch id={id} />
             </div>
           ))}
         </fieldset>
-        <Button type="submit" size="lg">
+        <Button type="submit" size="lg" className="rounded-xl">
           <Sparkles /> Analyse
         </Button>
       </form>
-      <div className="rounded-3xl border bg-card p-6 shadow-soft">
+      <div className="rounded-xl border p-4">
         {analysed ? (
           <div className="flex flex-col gap-3">
             <RiskBadge level="unanalysed" className="self-start" />
