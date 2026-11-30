@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseClaudeContent } from "@/lib/analysis-parse";
+import { needsESafetyReport, parseClaudeContent } from "@/lib/analysis-parse";
 import { createRateLimiter } from "@/lib/rate-limit";
 
 const good = { risk_level: "high", category: "threat", account_flags: [], content_flags: ["x"], summary: "s", recommended_action: "call 000 and report" };
@@ -14,6 +14,27 @@ describe("parseClaudeContent", () => {
   });
   it("returns null for invalid output", () => {
     expect(parseClaudeContent([{ type: "text", text: "no json" }])).toBeNull();
+  });
+});
+
+describe("needsESafetyReport", () => {
+  it("is true for high risk threat, sextortion and sexual harassment only", () => {
+    expect(needsESafetyReport("high", "threat")).toBe(true);
+    expect(needsESafetyReport("high", "sextortion")).toBe(true);
+    expect(needsESafetyReport("high", "sexual harassment")).toBe(true);
+    expect(needsESafetyReport("high", "harassment")).toBe(false);
+    expect(needsESafetyReport("high", "scam")).toBe(false);
+    expect(needsESafetyReport("high", "none")).toBe(false);
+  });
+  it("is false unless the message is high risk, or the category is missing", () => {
+    expect(needsESafetyReport("medium", "threat")).toBe(false);
+    expect(needsESafetyReport("low", "sextortion")).toBe(false);
+    expect(needsESafetyReport("unanalysed", "threat")).toBe(false);
+    expect(needsESafetyReport("high", undefined)).toBe(false);
+  });
+  it("copes with capitalisation and underscores from the model", () => {
+    expect(needsESafetyReport("high", "Sexual_Harassment")).toBe(true);
+    expect(needsESafetyReport("high", " THREAT ")).toBe(true);
   });
 });
 

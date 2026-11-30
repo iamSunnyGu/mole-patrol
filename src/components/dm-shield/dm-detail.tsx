@@ -1,9 +1,13 @@
-import { ExternalLink, ShieldCheck, UserRound, MessageSquareWarning, Lightbulb, X } from "lucide-react";
+import { ExternalLink, ShieldAlert, ShieldCheck, UserRound, MessageSquareWarning, Lightbulb, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Analysis, DM, RiskLevel } from "@/data/mock-dms";
+import { needsESafetyReport } from "@/lib/analysis-parse";
 import { RiskBadge, shouldBlur } from "./risk";
 import { SenderAvatar } from "./avatar";
 import { useState } from "react";
+
+const ESAFETY_REPORT_URL = "https://www.esafety.gov.au/report";
 
 function FlagList({ items }: { items: string[] }) {
   return (
@@ -23,16 +27,24 @@ export function DMDetail({
   level,
   onMarkSafe,
   onClose,
+  instagramHref,
 }: {
   dm: DM;
   analysis?: Analysis | undefined;
   level: RiskLevel;
   onMarkSafe: () => void;
   onClose?: () => void;
+  /**
+   * Profile URL for a connected Instagram account, i.e. `https://instagram.com/{username}`,
+   * opened in a new tab. Left undefined for the sample inbox: those usernames are fictional
+   * and may belong to real people, so the button stays disabled and never links out.
+   */
+  instagramHref?: string | undefined;
 }) {
   const [revealed, setRevealed] = useState(false);
   const a = analysis ?? { summary: "Not analysed yet. Use \"Analyse inbox\" to check this message.", account_flags: [], content_flags: [], recommended_action: "—" };
   const blurred = shouldBlur(level) && !revealed;
+  const showESafety = needsESafetyReport(level, analysis?.category);
   return (
     <div className="flex flex-col gap-4" key={dm.id}>
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 pr-8">
@@ -95,11 +107,42 @@ export function DMDetail({
         </div>
       </section>
 
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <Button variant="outline" disabled className="sm:flex-1">
-          <ExternalLink /> Open in Instagram
-        </Button>
-        <Button onClick={onMarkSafe} disabled={level === "low" || level === "unanalysed"} className="sm:flex-1">
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-1.5">
+          {instagramHref ? (
+            <Button variant="outline" className="w-full" asChild>
+              <a href={instagramHref} target="_blank" rel="noreferrer">
+                <ExternalLink /> Report in Instagram
+              </a>
+            </Button>
+          ) : (
+            <TooltipProvider delayDuration={0}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="flex w-full">
+                    <Button variant="outline" className="w-full" disabled>
+                      <ExternalLink /> Report in Instagram
+                    </Button>
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent side="top">Sample accounts are fictional</TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          )}
+          <p className="text-xs text-muted-foreground">
+            Opens their profile → tap ⋯ → Report. To report a single message, long-press it in your chat.
+          </p>
+        </div>
+
+        {showESafety && (
+          <Button variant="secondary" className="w-full" asChild>
+            <a href={ESAFETY_REPORT_URL} target="_blank" rel="noreferrer">
+              <ShieldAlert /> Report to eSafety
+            </a>
+          </Button>
+        )}
+
+        <Button onClick={onMarkSafe} disabled={level === "low" || level === "unanalysed"} className="w-full">
           <ShieldCheck /> Mark as safe
         </Button>
       </div>

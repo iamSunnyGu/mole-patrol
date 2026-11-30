@@ -1,5 +1,19 @@
 import { z } from "zod";
-import type { Analysis, Sender } from "@/data/mock-dms";
+import type { Analysis, RiskLevel, Sender } from "@/data/mock-dms";
+
+/** High-risk categories that are worth reporting to eSafety, not just to Instagram. */
+const ESAFETY_CATEGORIES = new Set(["threat", "sextortion", "sexual harassment"]);
+
+/**
+ * True only for a high-risk message whose category is a threat, sextortion or
+ * sexual harassment. Category text is normalised because the model may return
+ * "Sexual Harassment" or "sexual_harassment".
+ */
+export function needsESafetyReport(level: RiskLevel, category: string | undefined): boolean {
+  if (level !== "high" || !category) return false;
+  const normalised = category.toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+  return ESAFETY_CATEGORIES.has(normalised);
+}
 
 export const analysisSchema = z.object({
   risk_level: z.enum(["low", "medium", "high"]),
