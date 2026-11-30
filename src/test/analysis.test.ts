@@ -47,3 +47,15 @@ describe("rate limit", () => {
     expect(allow("a", 10 * 60 * 1000 + 1)).toBe(true);
   });
 });
+
+describe("needsEvidenceWarning", () => {
+  it("is true only for high-risk threat or sextortion", async () => {
+    const { needsEvidenceWarning } = await import("@/lib/analysis-parse");
+    expect(needsEvidenceWarning("high", "threat")).toBe(true);
+    expect(needsEvidenceWarning("high", "Sextortion")).toBe(true);
+    expect(needsEvidenceWarning("high", "sexual harassment")).toBe(false);
+    expect(needsEvidenceWarning("medium", "threat")).toBe(false);
+    expect(needsEvidenceWarning("low", "threat")).toBe(false);
+    expect(needsEvidenceWarning("unanalysed", "threat")).toBe(false);
+  });
+});

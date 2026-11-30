@@ -9,10 +9,19 @@ const ESAFETY_CATEGORIES = new Set(["threat", "sextortion", "sexual harassment"]
  * sexual harassment. Category text is normalised because the model may return
  * "Sexual Harassment" or "sexual_harassment".
  */
+const normaliseCategory = (c: string) => c.toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+
 export function needsESafetyReport(level: RiskLevel, category: string | undefined): boolean {
   if (level !== "high" || !category) return false;
-  const normalised = category.toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
-  return ESAFETY_CATEGORIES.has(normalised);
+  return ESAFETY_CATEGORIES.has(normaliseCategory(category));
+}
+
+const EVIDENCE_CATEGORIES = new Set(["threat", "sextortion"]);
+
+/** True for high-risk threat or sextortion: block dialog reminds the user to screenshot first. */
+export function needsEvidenceWarning(level: RiskLevel, category: string | undefined): boolean {
+  if (level !== "high" || !category) return false;
+  return EVIDENCE_CATEGORIES.has(normaliseCategory(category));
 }
 
 export const analysisSchema = z.object({

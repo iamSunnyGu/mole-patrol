@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Analysis, InboxRow, RiskLevel } from "@/data/mock-dms";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, Sparkles, RotateCw } from "lucide-react";
+import { Loader2, Sparkles, RotateCw, Undo2 } from "lucide-react";
 import { analyseDm } from "@/lib/analyse.functions";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -11,7 +11,8 @@ import { DMDetail } from "./dm-detail";
 import { SenderAvatar } from "./avatar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
-import { BulkBar, ConfirmBulk, type BulkKind } from "./bulk-actions";
+import { BulkBar, ConfirmBlockSender, ConfirmBulk, type BulkKind } from "./bulk-actions";
+import { needsEvidenceWarning } from "@/lib/analysis-parse";
 import { canSelect, filterIds, toggleFilter, type RiskFilter } from "@/lib/inbox-filter";
 
 function useIsDesktop() {
@@ -27,15 +28,25 @@ function useIsDesktop() {
 }
 
 /** Shared inbox view. `live` = connected Instagram: real profile links, bulk actions disabled. */
-export function DemoInbox({ dms, live = false }: { dms: InboxRow[]; live?: boolean }) {
+export function DemoInbox({ dms, live = false, blockedSenders, onBlock, onUnblock }: {
+  dms: InboxRow[];
+  live?: boolean;
+  /** Live inbox only: senders demo-blocked this session (held by the parent so Refresh keeps them). */
+  blockedSenders?: ReadonlySet<string>;
+  onBlock?: (username: string) => void;
+  onUnblock?: (username: string) => void;
+}) {
   const MOCK_DMS = dms;
+  const [blockAsk, setBlockAsk] = useState<string | null>(null);
   const [overrides, setOverrides] = useState<Record<string, RiskLevel>>({});
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const desktop = useIsDesktop();
   const [filter, setFilter] = useState<RiskFilter>("all");
   const [checked, setChecked] = useState<Set<string>>(new Set());
-  const [done, setDone] = useState<Record<string, BulkKind>>({});
+  const [sampleDone, setDone] = useState<Record<string, BulkKind>>({});
+  const done: Record<string, BulkKind> = { ...sampleDone };
+  if (live && blockedSenders) for (const d of dms) if (blockedSenders.has(d.sender.username)) done[d.id] = "block";
   const [preselected, setPreselected] = useState(false);
   const [confirm, setConfirm] = useState<BulkKind | null>(null);
 
@@ -210,8 +221,15 @@ export function DemoInbox({ dms, live = false }: { dms: InboxRow[]; live?: boole
                   <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
                     <p className="truncate text-sm font-semibold">{dm.sender.username}</p>
                     {outcome ? (
-                      <span className="shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
-                        {outcome === "spam" ? "Moved to spam (demo)" : "Blocked (demo)"}
+                      <span className="flex shrink-0 items-center gap-1">
+                        <span className="rounded-full border px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
+                          {outcome === "spam" ? "Moved to spam (demo)" : "Blocked (demo)"}
+                        </span>
+                        {live && onUnblock && (
+                          <button type="button" className="inline-flex items-center gap-1 text-xs font-semibold text-primary" onClick={(e) => { e.stopPropagation(); onUnblock(dm.sender.username); }}>
+                            <Undo2 className="size-3.5" /> Undo
+                          </button>
+                        )}
                       </span>
                     ) : (
                       <RiskBadge level={level} />
@@ -262,6 +280,13 @@ export function DemoInbox({ dms, live = false }: { dms: InboxRow[]; live?: boole
         onConfirm={confirmBulk}
       />
 
+      <ConfirmBlockSender
+        username={blockAsk}
+        evidence={!!selected && needsEvidenceWarning(levelOf(selected.id), results[selected.id]?.category)}
+        onCancel={() => setBlockAsk(null)}
+        onConfirm={() => { if (blockAsk) onBlock?.(blockAsk); setBlockAsk(null); }}
+      />
+
       <Sheet modal={false} open={!!selected} onOpenChange={(o) => !o && setSelectedId(null)}>
         <SheetContent
           side={desktop ? "right" : "bottom"}
@@ -282,6 +307,11 @@ export function DemoInbox({ dms, live = false }: { dms: InboxRow[]; live?: boole
               analysis={results[selected.id]}
               level={levelOf(selected.id)}
               onMarkSafe={markSafe}
+              {...(live && onBlock && onUnblock ? {
+                onBlock: () => setBlockAsk(selected.sender.username),
+                blocked: !!blockedSenders?.has(selected.sender.username),
+                onUndoBlock: () => onUnblock(selected.sender.username),
+              } : {})}
               {...(live ? { instagramHref: `https://www.instagram.com/${encodeURIComponent(selected.sender.username)}/` } : {})}
             />
           )}

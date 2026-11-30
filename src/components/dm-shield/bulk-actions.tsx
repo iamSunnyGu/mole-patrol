@@ -37,6 +37,26 @@ export function BulkBar({ count, onAction, disabledReason }: { count: number; on
   );
 }
 
+export const EVIDENCE_LINE = "Take a screenshot of this message first — you may need it as evidence for eSafety or police.";
+
+export function ConfirmBlockSender({ username, evidence, onCancel, onConfirm }: { username: string | null; evidence: boolean; onCancel: () => void; onConfirm: () => void }) {
+  return (
+    <AlertDialog open={!!username} onOpenChange={(o) => !o && onCancel()}>
+      <AlertDialogContent className="z-[70] w-[calc(100%-2rem)] rounded-2xl">
+        <AlertDialogHeader>
+          <AlertDialogTitle>Block @{username}?</AlertDialogTitle>
+          <AlertDialogDescription>They won't be able to message you. Nothing is deleted.</AlertDialogDescription>
+        </AlertDialogHeader>
+        {evidence && <p className="rounded-lg bg-risk-high-soft px-3 py-2 text-sm font-medium text-risk-high">{EVIDENCE_LINE}</p>}
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction onClick={onConfirm}>Block (demo)</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
 export function ConfirmBulk({ kind, usernames, onCancel, onConfirm }: { kind: BulkKind | null; usernames: string[]; onCancel: () => void; onConfirm: () => void }) {
   const n = usernames.length;
   return (

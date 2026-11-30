@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { syncInstagramInbox } from "@/lib/instagram.functions";
 import { MOCK_DMS, type InboxRow } from "@/data/mock-dms";
@@ -59,7 +60,13 @@ function Index() {
     setRefreshError(null);
     setLive({ username: r.username, rows: r.rows });
   };
-  const leave = () => { setLive(null); setScreen("welcome"); };
+  const [blocked, setBlocked] = useState<Set<string>>(new Set());
+  const unblock = (u: string) => setBlocked((b) => { const n = new Set(b); n.delete(u); return n; });
+  const block = (u: string) => {
+    setBlocked((b) => new Set(b).add(u));
+    toast("Demo only — nothing was sent to Instagram. Real blocking needs Meta App Review.", { action: { label: "Undo", onClick: () => unblock(u) } });
+  };
+  const leave = () => { setLive(null); setBlocked(new Set()); setScreen("welcome"); };
   return (
     <div className="min-h-screen">
       <header className="pointer-events-auto sticky top-0 z-[60] border-b bg-background/90 backdrop-blur">
@@ -95,7 +102,7 @@ function Index() {
               <p role="alert" className="mx-4 rounded-lg bg-risk-medium-soft px-3 py-2 text-sm text-risk-medium">{refreshError}</p>
             )}
             {live.rows.length === 0 && <p className="px-4 text-sm text-muted-foreground">No incoming messages yet.</p>}
-            <DemoInbox key={session} dms={live.rows} live />
+            <DemoInbox key={session} dms={live.rows} live blockedSenders={blocked} onBlock={block} onUnblock={unblock} />
           </div>
         )}
 

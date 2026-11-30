@@ -1,4 +1,4 @@
-import { ExternalLink, ShieldAlert, ShieldCheck, UserRound, MessageSquareWarning, Lightbulb, X } from "lucide-react";
+import { Ban, Undo2, ExternalLink, ShieldAlert, ShieldCheck, UserRound, MessageSquareWarning, Lightbulb, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Analysis, InboxRow, RiskLevel } from "@/data/mock-dms";
@@ -28,6 +28,9 @@ export function DMDetail({
   onMarkSafe,
   onClose,
   instagramHref,
+  onBlock,
+  blocked = false,
+  onUndoBlock,
 }: {
   dm: InboxRow;
   analysis?: Analysis | undefined;
@@ -40,6 +43,10 @@ export function DMDetail({
    * and may belong to real people, so the button stays disabled and never links out.
    */
   instagramHref?: string | undefined;
+  /** Live inbox only: demo block of this sender (UI state, nothing sent anywhere). */
+  onBlock?: () => void;
+  blocked?: boolean;
+  onUndoBlock?: () => void;
 }) {
   const [revealed, setRevealed] = useState(false);
   const a = analysis ?? { summary: "Not analysed yet. Use \"Analyse inbox\" to check this message.", account_flags: [], content_flags: [], recommended_action: "—" };
@@ -141,6 +148,17 @@ export function DMDetail({
             </a>
           </Button>
         )}
+
+        {onBlock && (blocked ? (
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg border px-3 py-2">
+            <span className="text-sm font-semibold text-muted-foreground">Blocked (demo)</span>
+            <Button size="sm" variant="ghost" onClick={onUndoBlock}><Undo2 /> Undo</Button>
+          </div>
+        ) : (
+          <Button variant="outline" className="w-full" onClick={onBlock}>
+            <Ban /> Block sender (demo)
+          </Button>
+        ))}
 
         <Button onClick={onMarkSafe} disabled={level === "low" || level === "unanalysed"} className="w-full">
           <ShieldCheck /> Mark as safe
