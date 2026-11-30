@@ -1,0 +1,5 @@
+# Tasks
+
+- [x] Keep the detail panel below the sticky header with internal scrolling on desktop and mobile.
+- [x] Blur unanalysed messages and show text by default only for low-risk messages.
+- [x] Verify the blur rules and both panel layouts, then commit the changes.

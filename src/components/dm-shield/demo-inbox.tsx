@@ -264,7 +264,9 @@ export function DemoInbox() {
           overlayClassName="bg-foreground/30"
           className={cn(
             "overflow-y-auto p-5",
-            desktop ? "w-full sm:max-w-md" : "max-h-[85vh] rounded-t-3xl pt-3",
+            desktop
+              ? "top-16 h-[calc(100dvh-4rem)] w-full sm:max-w-md"
+              : "max-h-[calc(100dvh-4rem)] rounded-t-3xl pt-3",
           )}
         >
           <SheetTitle className="sr-only">Message details</SheetTitle>

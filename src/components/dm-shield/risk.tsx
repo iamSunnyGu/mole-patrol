@@ -31,5 +31,5 @@ export function RiskBadge({ level, className }: { level: RiskLevel; className?: 
 }
 
 export function shouldBlur(level: RiskLevel) {
-  return level === "high" || level === "medium";
+  return level !== "low";
 }
