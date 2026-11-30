@@ -81,10 +81,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "DM Shield" },
+      { title: "Mole Patrol" },
       { name: "description", content: "See the risk before you read the message. Triage Instagram DMs safely." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "DM Shield" },
+      { property: "og:title", content: "Mole Patrol" },
       { property: "og:description", content: "See the risk before you read the message. Triage Instagram DMs safely." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

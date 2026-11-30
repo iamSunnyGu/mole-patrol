@@ -8,9 +8,9 @@ import { PasteDM } from "@/components/dm-shield/paste-dm";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "DM Shield — See the risk before you read the message" },
+      { title: "Mole Patrol — See the risk before you read the message" },
       { name: "description", content: "Triage Instagram DMs from fake and burner accounts without reading abusive messages." },
-      { property: "og:title", content: "DM Shield" },
+      { property: "og:title", content: "Mole Patrol" },
       { property: "og:description", content: "See the risk before you read the message." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -29,7 +29,7 @@ function Index() {
               <Shield className="size-5" />
             </div>
             <div className="min-w-0">
-              <h1 className="text-lg font-bold leading-tight tracking-tight">DM Shield</h1>
+              <h1 className="text-lg font-bold leading-tight tracking-tight">Mole Patrol</h1>
               <p className="truncate text-xs text-muted-foreground">See the risk before you read the message.</p>
             </div>
           </div>
@@ -86,7 +86,7 @@ function Index() {
 
       <footer className="border-t">
         <p className="mx-auto max-w-[600px] px-4 py-6 text-center text-xs text-muted-foreground">
-          DM Shield doesn't save your messages. To analyse them, text is sent to Anthropic's Claude AI and handled under Anthropic's policies.
+          Mole Patrol doesn't save your messages. To analyse them, text is sent to Anthropic's Claude AI and handled under Anthropic's policies.
         </p>
       </footer>
     </div>
