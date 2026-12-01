@@ -9,3 +9,4 @@
 - [x] Connect Instagram loads the test account's real DMs into the inbox (Refresh, errors, disabled bulk actions, real report link).
 - [x] Live inbox: demo Block sender from the detail panel, with Undo.
 - [x] Sample inbox: single-sender Block sender (demo) sharing state with bulk block.
+- [x] Blocked senders leave the inbox, with a Blocked (demo) list, in both inboxes.

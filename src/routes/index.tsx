@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { syncInstagramInbox } from "@/lib/instagram.functions";
 import { MOCK_DMS, type InboxRow } from "@/data/mock-dms";
@@ -8,7 +7,6 @@ import { Shield, Phone, ExternalLink, LifeBuoy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DemoInbox } from "@/components/dm-shield/demo-inbox";
 import { Welcome, ConnectStatus } from "@/components/dm-shield/welcome";
-import { BLOCK_DEMO_TOAST } from "@/components/dm-shield/bulk-actions";
 import { InboxHeader } from "@/components/dm-shield/inbox-header";
 
 export const Route = createFileRoute("/")({
@@ -62,11 +60,6 @@ function Index() {
     setLive({ username: r.username, rows: r.rows });
   };
   const [blocked, setBlocked] = useState<Set<string>>(new Set());
-  const unblock = (u: string) => setBlocked((b) => { const n = new Set(b); n.delete(u); return n; });
-  const block = (u: string) => {
-    setBlocked((b) => new Set(b).add(u));
-    toast(BLOCK_DEMO_TOAST, { action: { label: "Undo", onClick: () => unblock(u) } });
-  };
   const leave = () => { setLive(null); setBlocked(new Set()); setScreen("welcome"); };
   return (
     <div className="min-h-screen">
@@ -103,7 +96,7 @@ function Index() {
               <p role="alert" className="mx-4 rounded-lg bg-risk-medium-soft px-3 py-2 text-sm text-risk-medium">{refreshError}</p>
             )}
             {live.rows.length === 0 && <p className="px-4 text-sm text-muted-foreground">No incoming messages yet.</p>}
-            <DemoInbox key={session} dms={live.rows} live blockedSenders={blocked} onBlock={block} onUnblock={unblock} />
+            <DemoInbox key={session} dms={live.rows} live blockedSenders={blocked} setBlockedSenders={setBlocked} />
           </div>
         )}
 

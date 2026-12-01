@@ -37,7 +37,8 @@ export function BulkBar({ count, onAction, disabledReason }: { count: number; on
   );
 }
 
-export const BLOCK_DEMO_TOAST = "Demo only — nothing was sent to Instagram. Real blocking needs Meta App Review.";
+export const blockedToast = (usernames: string[]) =>
+  `${usernames.length === 1 ? `Blocked @${usernames[0]}` : `Blocked ${usernames.length} senders`} (demo) — moved out of your inbox. Nothing was sent to Instagram.`;
 
 export const EVIDENCE_LINE = "Take a screenshot of this message first — you may need it as evidence for eSafety or police.";
 
