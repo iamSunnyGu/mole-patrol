@@ -39,9 +39,9 @@ describe("needsESafetyReport", () => {
 });
 
 describe("rate limit", () => {
-  it("allows 40 per visitor per 10 minutes, then blocks", () => {
+  it("allows 300 per visitor per 10 minutes, then blocks", () => {
     const allow = createRateLimiter();
-    for (let i = 0; i < 40; i++) expect(allow("a", 0)).toBe(true);
+    for (let i = 0; i < 300; i++) expect(allow("a", 0)).toBe(true);
     expect(allow("a", 1000)).toBe(false);
     expect(allow("b", 1000)).toBe(true);
     expect(allow("a", 10 * 60 * 1000 + 1)).toBe(true);
