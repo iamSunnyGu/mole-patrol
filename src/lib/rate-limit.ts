@@ -1,4 +1,4 @@
-export const RATE_LIMIT = 300;
+export const RATE_LIMIT = 40;
 export const RATE_WINDOW_MS = 10 * 60 * 1000;
 
 /** Sliding-window limiter. In memory, per server instance: resets on restart. */

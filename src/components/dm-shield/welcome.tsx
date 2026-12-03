@@ -28,7 +28,8 @@ export function Welcome({ onConnect, onSample }: { onConnect: () => void; onSamp
         ))}
       </ol>
       <div className="flex w-full flex-col gap-2">
-        <Button size="lg" className="rounded-xl" onClick={onConnect}>Connect Instagram</Button>
+        <Button size="lg" className="rounded-xl" disabled onClick={onConnect}>Connect Instagram (retired)</Button>
+        <p className="text-xs text-muted-foreground">Live Instagram connection was demonstrated at SheHacks Melbourne 2026 using a test account, which has since been removed.</p>
         <Button size="lg" variant="ghost" className="rounded-xl" onClick={onSample}>Try with a sample inbox</Button>
       </div>
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><Lock className="size-3.5" /> We don't store your messages.</p>

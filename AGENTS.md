@@ -35,7 +35,7 @@ use the editor.
 - Primary buttons use the `bg-sunset` gradient utility (default Button variant); keep the gradient limited to logo mark, active tab underline and primary buttons.
 - Demo inbox bulk block/spam is simulated in memory and always goes through the ConfirmBulk dialog; never act without it (user safety requirement).
 - Inbox filter/selection rules live in src/lib/inbox-filter.ts with tests in src/test/inbox-filter.test.ts, so logic is testable apart from UI.
-- App flow is welcome → sample inbox, or welcome → loading/error → live Instagram inbox, held in in-memory screen state in src/routes/index.tsx; DemoInbox is remounted by key on each entry so Back clears all session state.
+- App flow is welcome → sample inbox, held in in-memory screen state in src/routes/index.tsx; DemoInbox is remounted by key on each entry so Back clears all session state. The live Instagram path stays implemented but is unreachable: the welcome screen's Instagram action is a disabled "Connect Instagram (retired)" button, so no entry point calls it.
 - DM analysis runs only server-side in src/lib/analyse.server.ts (Anthropic key never in client, no logging of message/sender/AI content — privacy requirement); parsing/validation in src/lib/analysis-parse.ts, tested in src/test/analysis.test.ts.
 - Analysis rate limit (40/visitor/10 min) is an in-memory per-instance limiter in src/lib/rate-limit.ts; no platform primitive exists, so it resets on restart.
 - Sample inbox shows only live analysis results; mock_analysis in mock-dms.ts is kept as reference data but never rendered.
