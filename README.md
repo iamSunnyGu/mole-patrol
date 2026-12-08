@@ -129,7 +129,7 @@ Built at [SheHacks Melbourne 2026](https://girlgeekacademy.com/shehacks/) (30 No
 | Role | Who | Focus on Mole Patrol |
 |---|---|---|
 | **Hacker** — builds the prototype | **Sunny (Xuanyi) Gu** · [GitHub](https://github.com/iamSunnyGu) · [LinkedIn](https://www.linkedin.com/in/xuanyi-gu-sunny) | Product spec, Claude prompt design & testing, app build, Meta / Instagram API integration |
-| **Hustler** — coordination, business & pitch | **Rachel (Ruixi) Ye** · [LinkedIn](https://www.linkedin.com/in/ruixi-ye-945b2b262/) | Project coordination and business case |
+| **Hustler** — coordination, business & pitch | **Rachel (Ruixi) Ye** · [LinkedIn](https://www.linkedin.com/in/ruixi-ye-945b2b262/) | Coordination, problem research, pitch narrative |
 | **Hipster** — design & user research | **Louise Wong** · [LinkedIn](https://www.linkedin.com/in/louise-wong-55346aa1/) | Pitch presentation slide design, user experience and user research |
 
 
